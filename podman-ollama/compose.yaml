@@ -1,0 +1,25 @@
+# Podman Compose 部署（语法与 Docker Compose 完全一致）
+# 用法: podman compose up -d        # 需要 podman-compose 或 docker-compose 作为后端
+#       podman compose down
+# 国内网络将 image 改为: docker.1ms.run/ollama/ollama:latest
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama     # 命名卷持久化模型，重建容器不丢
+    environment:
+      OLLAMA_KEEP_ALIVE: 10m            # 模型驻留内存时长
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"     # 低内存机器同时只驻留 1 个模型，防 OOM
+    restart: unless-stopped
+    # NVIDIA GPU（仅 Linux，需已装驱动 + nvidia-container-toolkit/CDI）：
+    # devices:
+    #   - nvidia.com/gpu=all
+    # security_opt:
+    #   - label=disable
+
+volumes:
+  ollama_models:
