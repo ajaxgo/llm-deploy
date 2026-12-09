@@ -1,0 +1,25 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    # 沙箱容器无 bridge 网络权限，用 host 模式（Ollama 直接监听宿主机 11434 端口）
+    # 常规服务器上可改回 ports: ["11434:11434"] + bridge 网络
+    network_mode: host
+    volumes:
+      - ollama_models:/root/.ollama   # 模型持久化，重建容器不丢模型
+    restart: unless-stopped
+    environment:
+      - OLLAMA_KEEP_ALIVE=10m         # 模型驻留内存时长
+      - OLLAMA_NUM_PARALLEL=1         # 并发数（低内存机器设为1）
+      - OLLAMA_MAX_LOADED_MODELS=1    # 同时只加载1个模型，防止 OOM
+    # 有 NVIDIA GPU 时取消下面注释即可启用 GPU 推理
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+volumes:
+  ollama_models:
